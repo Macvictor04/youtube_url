@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>YouTube Shorts Analyzer</h1>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Analyze</button>
+</form>
+
+{% if result %}
+    <h2>Results</h2>
+    <p>Hook Score: {{ result.hook_score }}</p>
+    <p>Engagement: {{ result.engagement_score }}</p>
+    <p>Viral Score: {{ result.viral_score }}</p>
+    <p>Category: {{ result.category }}</p>
+{% endif %}
+    
+</body>
+</html>
+
