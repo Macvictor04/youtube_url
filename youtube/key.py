@@ -1,10 +1,32 @@
 import requests
+import re
+from config import API_KEY
+
+def match_key(duration_str):
+    pattern = r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?'
+    match =re.match(pattern, duration_str)
+    hours = 0
+    minutes = 0
+    seconds = 0
+
+    if not match:
+        return 0
+    if match.group(1):
+      hours = int(match.group(1))
+    if match.group(2):
+        minutes = int(match.group(2))
+    if match.group(3):
+        seconds = int(match.group(3))
+    
+    total_time = (hours * 3600) + (minutes * 60) + seconds
+
+    return total_time
 
 
 def get_video_data(video_id):
-    API_KEY = "AIzaSyD4F2F2Eh4svQX7fHJETRaHz_w1Pyg3Z7U"
+    
 
-    url = f"https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics&id={video_id}&key={API_KEY}"
+    url = f"https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id={video_id}&key={API_KEY}"
     response = requests.get(url)
     data = response.json()
     
@@ -16,6 +38,9 @@ def get_video_data(video_id):
 
     snippet = video['snippet']
     statistics = video['statistics']
+    content_details = video['contentDetails']
+    raw_duration = content_details['duration']
+    cleaned_time = match_key(raw_duration)
 
     return {
         "title":snippet.get('title'),
@@ -25,5 +50,6 @@ def get_video_data(video_id):
         "views":statistics.get('viewCount', 0),
         "likes":statistics.get('likeCount', 0),
         "comments":statistics.get('commentCount', 0),
+        "duration_second":cleaned_time,
     }
     
